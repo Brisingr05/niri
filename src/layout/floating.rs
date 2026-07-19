@@ -1086,8 +1086,10 @@ impl<W: LayoutElement> FloatingSpace<W> {
         //
         // FIXME: I guess this should rather preserve the stacking order when the window is closed.
         for closing in self.closing_windows.iter().rev() {
-            let elem = closing.render(ctx.as_gles(), view_rect, scale);
-            push(elem.into());
+            if let Some(gles_ctx) = ctx.as_gles() {
+                let elem = closing.render(gles_ctx, view_rect, scale);
+                push(elem.into());
+            }
         }
 
         let active = self.active_window_id.clone();

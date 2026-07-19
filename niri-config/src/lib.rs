@@ -2289,6 +2289,7 @@ mod tests {
                 deactivate_unfocused_windows: false,
                 skip_cursor_only_updates_during_vrr: false,
                 force_tearing: false,
+                vulkan_renderer: false,
             },
             workspaces: [
                 Workspace {
