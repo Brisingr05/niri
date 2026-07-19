@@ -152,11 +152,6 @@ impl TabletSeatHandler for State {
 }
 
 impl PointerConstraintsHandler for State {
-    fn remove_constraint(&mut self, _surface: &WlSurface, _pointer: &PointerHandle<Self>) {
-        // Constraints are re-evaluated on the next pointer motion via `with_pointer_constraint`,
-        // so nothing extra is needed when one is removed.
-    }
-
     fn new_constraint(&mut self, _surface: &WlSurface, _pointer: &PointerHandle<Self>) {
         // Pointer constraints track pointer focus internally, so make sure it's up to date before
         // activating a new one.
@@ -210,6 +205,19 @@ impl PointerConstraintsHandler for State {
                 output_geometry.size -= (1, 1).into();
                 (origin + location).constrain(output_geometry.to_f64())
             });
+        self.niri.pointer_constraint_position_hint = Some(target);
+    }
+
+    fn remove_constraint(&mut self, _surface: &WlSurface, pointer: &PointerHandle<Self>) {
+        // Since a pointer constraint is broken when a surface loses pointer focus, and one surface
+        // can only have a single pointer constraint at once, assume there can be only one
+        // constraint active at once, and therefore the global position hint should come from that
+        // one constraint that just got removed.
+        let Some(target) = self.niri.pointer_constraint_position_hint.take() else {
+            // The client never sent a position hint.
+            return;
+        };
+
         pointer.set_location(target);
 
         // Redraw to update the cursor position if it's visible.
