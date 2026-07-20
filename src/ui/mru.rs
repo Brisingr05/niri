@@ -22,6 +22,7 @@ use smithay::backend::renderer::Color32F;
 use smithay::input::keyboard::Keysym;
 use smithay::output::Output;
 use smithay::utils::{Logical, Point, Rectangle, Scale, Size, Transform};
+use smithay::backend::renderer::element::RenderElement;
 
 use crate::animation::{Animation, Clock};
 use crate::layout::focus_ring::{FocusRing, FocusRingRenderElement};
@@ -1110,7 +1111,11 @@ impl WindowMruUi {
         output: &Output,
         mut ctx: RenderCtx<R>,
         push: &mut dyn FnMut(WindowMruUiRenderElement<R>),
-    ) {
+    )
+    where
+        R::Error: Send + Sync + 'static,
+        WindowMruUiRenderElement<R>: RenderElement<R>,
+    {
         let (inner, progress) = match &self.state {
             UiState::Closed { .. } => return,
             UiState::Closing { inner, anim } => (inner, anim.clamped_value()),
@@ -1146,10 +1151,7 @@ impl WindowMruUi {
         // During the closing fade, use an offscreen to avoid transparent compositing artifacts.
         let mut pushed_offscreen = false;
         if *output == inner.output && alpha < 1. {
-            'offscreen: {
-            let Some(mut ctx) = ctx.as_gles() else {
-                break 'offscreen;
-            };
+            {
 
             let mut elems = Vec::new();
             inner.render(niri, ctx.r(), &mut |elem| elems.push(elem));

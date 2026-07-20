@@ -41,6 +41,8 @@ use crate::utils::{
     ResizeEdge,
 };
 use crate::window::ResolvedWindowRules;
+use super::tile::TileRenderElement;
+use smithay::backend::renderer::element::RenderElement;
 
 #[derive(Debug)]
 pub struct Workspace<W: LayoutElement> {
@@ -1639,7 +1641,11 @@ impl<W: LayoutElement> Workspace<W> {
         xray_pos: XrayPos,
         focus_ring: bool,
         push: &mut dyn FnMut(WorkspaceRenderElement<R>),
-    ) {
+    )
+    where
+        R::Error: Send + Sync + 'static,
+        TileRenderElement<R>: RenderElement<R>,
+    {
         let scrolling_focus_ring = focus_ring && !self.floating_is_active();
         self.scrolling
             .render(ctx, xray_pos, scrolling_focus_ring, &mut |elem| {
@@ -1653,7 +1659,11 @@ impl<W: LayoutElement> Workspace<W> {
         xray_pos: XrayPos,
         focus_ring: bool,
         push: &mut dyn FnMut(WorkspaceRenderElement<R>),
-    ) {
+    )
+    where
+        R::Error: Send + Sync + 'static,
+        TileRenderElement<R>: RenderElement<R>,
+    {
         if !self.is_floating_visible() {
             return;
         }

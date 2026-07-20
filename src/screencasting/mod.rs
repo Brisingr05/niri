@@ -22,10 +22,12 @@ use crate::render_helpers::{RenderCtx, RenderTarget};
 use crate::utils::{get_monotonic_time, CastSessionId, CastStreamId};
 use crate::window::mapped::{MappedId, WindowCastRenderElements};
 use smithay::backend::renderer::element::RenderElement;
+use crate::layout::tile::TileRenderElement;
 use crate::render_helpers::renderer::NiriCaptureRenderer;
 
 mod pw_utils;
 use pw_utils::{Cast, CastSizeChange, CursorData, PipeWire, PwToNiri};
+use crate::ui::mru::WindowMruUiRenderElement;
 
 pub struct Screencasting {
     pub casts: Vec<Cast>,
@@ -545,6 +547,8 @@ impl Niri {
         R::Error: Send + Sync + 'static,
         CastRenderElement<R>: RenderElement<R>,
         OutputRenderElements<R>: RenderElement<R>,
+        WindowMruUiRenderElement<R>: RenderElement<R>,
+        TileRenderElement<R>: RenderElement<R>,
     {
         let _span = tracy_client::span!("Niri::render_for_screen_cast");
 
