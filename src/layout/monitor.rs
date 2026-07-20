@@ -30,6 +30,8 @@ use crate::rubber_band::RubberBand;
 use crate::utils::transaction::Transaction;
 use crate::layout::tile::TileRenderElement;
 use smithay::backend::renderer::element::RenderElement;
+use crate::layout::LayoutElementRenderElement;
+use crate::render_helpers::texture::UniversalTextureRenderElement;
 use crate::utils::{
     output_size, round_logical_in_physical, round_logical_in_physical_max1, ResizeEdge,
 };
@@ -1690,6 +1692,8 @@ impl<W: LayoutElement> Monitor<W> {
         push: &mut dyn FnMut(MonitorRenderElement<R>),
     )
     where
+        UniversalTextureRenderElement: RenderElement<R>,
+        LayoutElementRenderElement<R>: RenderElement<R>,
         R::Error: Send + Sync + 'static,
         TileRenderElement<R>: RenderElement<R>,
     {

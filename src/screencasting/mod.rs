@@ -28,6 +28,8 @@ use crate::render_helpers::renderer::NiriCaptureRenderer;
 mod pw_utils;
 use pw_utils::{Cast, CastSizeChange, CursorData, PipeWire, PwToNiri};
 use crate::ui::mru::WindowMruUiRenderElement;
+use crate::layout::LayoutElementRenderElement;
+use crate::render_helpers::texture::UniversalTextureRenderElement;
 
 pub struct Screencasting {
     pub casts: Vec<Cast>,
@@ -544,6 +546,8 @@ impl Niri {
         output: &Output,
         target_presentation_time: Duration,
     ) where
+        UniversalTextureRenderElement: RenderElement<R>,
+        LayoutElementRenderElement<R>: RenderElement<R>,
         R::Error: Send + Sync + 'static,
         CastRenderElement<R>: RenderElement<R>,
         OutputRenderElements<R>: RenderElement<R>,
