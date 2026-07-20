@@ -40,9 +40,7 @@ use smithay::backend::drm::DrmDeviceFd;
 use smithay::backend::renderer::damage::OutputDamageTracker;
 use smithay::backend::renderer::element::utils::{Relocate, RelocateRenderElement};
 use smithay::backend::renderer::element::{Element, RenderElement};
-use smithay::backend::renderer::gles::GlesRenderer;
 use smithay::backend::renderer::sync::SyncPoint;
-use smithay::backend::renderer::ExportMem;
 use smithay::output::{Output, OutputModeSource};
 use smithay::reexports::calloop::generic::Generic;
 use smithay::reexports::calloop::{Interest, LoopHandle, Mode, PostAction};
@@ -57,6 +55,7 @@ use crate::render_helpers::{
 };
 use crate::screencasting::CastRenderElement;
 use crate::utils::{get_monotonic_time, CastSessionId, CastStreamId};
+use crate::render_helpers::renderer::NiriCaptureRenderer;
 
 // Give a 0.1 ms allowance for presentation time errors.
 const CAST_DELAY_ALLOWANCE: Duration = Duration::from_micros(100);
@@ -1060,15 +1059,20 @@ impl Cast {
     }
 
     #[allow(clippy::too_many_arguments)]
-    pub fn dequeue_buffer_and_render(
+    #[allow(clippy::too_many_arguments)]
+    pub fn dequeue_buffer_and_render<R: NiriCaptureRenderer>(
         &mut self,
-        renderer: &mut GlesRenderer,
-        mut elements: &[CastRenderElement<GlesRenderer>],
-        cursor_data: &CursorData<CastRenderElement<GlesRenderer>>,
+        renderer: &mut R,
+        mut elements: &[CastRenderElement<R>],
+        cursor_data: &CursorData<CastRenderElement<R>>,
         size: Size<i32, Physical>,
         scale: Scale<f64>,
         reference_luminance: f64,
-    ) -> bool {
+    ) -> bool
+    where
+        R::Error: Send + Sync + 'static,
+        CastRenderElement<R>: RenderElement<R>,
+    {
         let mut inner = self.inner.borrow_mut();
 
         let CastState::Ready {
@@ -1182,7 +1186,10 @@ impl Cast {
         }
     }
 
-    pub fn dequeue_buffer_and_clear(&mut self, renderer: &mut GlesRenderer) -> bool {
+    pub fn dequeue_buffer_and_clear<R: NiriCaptureRenderer>(&mut self, renderer: &mut R) -> bool
+    where
+        R::Error: Send + Sync + 'static,
+    {
         let mut inner = self.inner.borrow_mut();
 
         // Clear out the damage tracker if we're in Ready state.
@@ -1505,10 +1512,10 @@ unsafe fn add_invisible_cursor(spa_buffer: *mut spa_buffer) {
     }
 }
 
-unsafe fn add_cursor_metadata(
-    renderer: &mut GlesRenderer,
+unsafe fn add_cursor_metadata<R: NiriCaptureRenderer>(
+    renderer: &mut R,
     spa_buffer: *mut spa_buffer,
-    cursor_data: &CursorData<impl RenderElement<GlesRenderer>>,
+    cursor_data: &CursorData<impl RenderElement<R>>,
     redraw: bool,
 ) {
     unsafe {

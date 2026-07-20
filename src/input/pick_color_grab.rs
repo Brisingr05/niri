@@ -39,8 +39,7 @@ impl PickColorGrab {
         let (output, pos_within_output) = data.niri.output_under(location)?;
         let output = output.clone();
 
-        data.backend
-            .with_primary_renderer(|renderer| {
+        crate::with_primary_renderer_any!(data.backend, |renderer| {
                 data.niri.update_render_elements(Some(&output));
 
                 let scale = Scale::from(output.current_scale().fractional_scale());
