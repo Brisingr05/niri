@@ -27,12 +27,12 @@ tracy-client = { version = "0.18.4", default-features = false }
 
 [workspace.dependencies.smithay]
 git = "https://github.com/losnoco/smithay.git"
-branch = "smithay-spicy"
+branch = "spicy-master"
 default-features = false
 
 [workspace.dependencies.smithay-drm-extras]
 git = "https://github.com/losnoco/smithay.git"
-branch = "smithay-spicy"
+branch = "spicy-master"
 
 [package]
 name = "niri"
